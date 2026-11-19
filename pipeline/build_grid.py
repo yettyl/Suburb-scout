@@ -123,7 +123,15 @@ def main():
                 [tuple(p) for p in green["trail"]] + [(p["lon"], p["lat"]) for p in pois["playground"]]
     res["walk_green_m"] = walk.nearest_cost(np.array(green_pts))[snap_i] + snap_d
     res["walk_playground_m"] = walk.nearest_cost(pts(pois["playground"]))[snap_i] + snap_d
-    res["walk_childcare_m"] = walk.nearest_cost(pts(pois["childcare"]))[snap_i] + snap_d
+    cc_file = INTERIM / "childcare.json"
+    if cc_file.exists():  # ACECQA national register (geocoded) - preferred
+        cc = json.load(open(cc_file))
+        good = [c for c in cc if c["rating"] in ("Meeting", "Exceeding", "Excellent")]
+        res["walk_childcare_m"] = walk.nearest_cost(pts(good))[snap_i] + snap_d        # rated Meeting NQS or better
+        res["walk_childcare_any_m"] = walk.nearest_cost(pts(cc))[snap_i] + snap_d     # any approved centre
+    else:  # fall back to OpenStreetMap
+        res["walk_childcare_m"] = walk.nearest_cost(pts(pois["childcare"]))[snap_i] + snap_d
+        res["walk_childcare_any_m"] = res["walk_childcare_m"]
 
     # commute: walk to any station (minutes) + that station's train time to Flinders St
     sd, si = walk.snap(st_ll)

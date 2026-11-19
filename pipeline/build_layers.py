@@ -181,6 +181,15 @@ def main():
             hz[point_lookup(geoms, lon, lat) >= 0] |= bit
         print(f"hazard bit {bit}: {(hz & bit > 0).mean():.1%} of cells", file=sys.stderr)
 
+    # ---------- childcare centres (ACECQA) ----------
+    cc_file = INTERIM / "childcare.json"
+    if cc_file.exists():
+        cc = [{k: c[k] for k in ("name", "lat", "lon", "rating", "places", "ldc", "kinder")}
+              for c in json.load(open(cc_file))
+              if haversine_m(CENTRE[0], CENTRE[1], c["lat"], c["lon"]) < (RADIUS_KM + 3) * 1000]
+        json.dump(cc, open(SITE_DATA / "childcare.json", "w"), separators=(",", ":"))
+        print("childcare centres on map:", len(cc), file=sys.stderr)
+
     # ---------- stations ----------
     import gtfs_commute
     st = [s for s in gtfs_commute.station_times()
@@ -200,6 +209,7 @@ def main():
         "green_m": r(g["walk_green_m"]),
         "play_m": r(g["walk_playground_m"]),
         "childcare_m": r(g["walk_childcare_m"]),
+        "childcare_any_m": r(g["walk_childcare_any_m"]),
         "commute_min": r(g["commute_min"]),
         "commute_pr": g["commute_mode"].tolist(),
         "super_min": r(g["drive_super_min"], 1),

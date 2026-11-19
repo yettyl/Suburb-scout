@@ -9,6 +9,8 @@
   const [cells, schools, subData, stations, meta] = await Promise.all(
     ["cells.json", "schools.json", "suburbs.json", "stations.json", "meta.json"].map(get));
   const suburbs = subData.suburbs;
+  const childcare = await get("childcare.json").catch(() => []);
+  const RATING_COL = { Excellent: "#00695c", Exceeding: "#1a9850", Meeting: "#7cb342", "Working Towards": "#f2b632", "Significant Improvement Required": "#d73027", "Not yet rated": "#9e9e9e" };
   $("crime-year").textContent = "year to June " + subData.crime_year;
   $("built").textContent = "Data built " + meta.built + " - " + meta.cells.toLocaleString() + " hexagons.";
   const N = cells.h3.length;
@@ -148,6 +150,13 @@
       paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 2.5, 14, 6], "circle-color": "#0072ce",
         "circle-stroke-color": "#fff", "circle-stroke-width": 1.2 } });
 
+    // childcare centres, coloured by National Quality Standard rating
+    map.addSource("childcare", { type: "geojson", data: { type: "FeatureCollection", features: childcare.map((c, i) => ({
+      type: "Feature", properties: { i, col: RATING_COL[c.rating] || "#9e9e9e" }, geometry: { type: "Point", coordinates: [c.lon, c.lat] } })) } });
+    map.addLayer({ id: "childcare", type: "circle", source: "childcare", layout: { visibility: "none" },
+      paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 2, 14, 6], "circle-color": ["get", "col"],
+        "circle-stroke-color": "#fff", "circle-stroke-width": 1 } });
+
     // schools
     const kinds = { primary: "#2e7d32", secondary: "#3c4f9a", private: "#8e3b8e", selective: "#c2185b" };
     map.addSource("schools", { type: "geojson", data: { type: "FeatureCollection", features: schools.map((s, i) => ({
@@ -170,9 +179,15 @@
     map.on("mouseenter", "stations", (e) => { const p = e.features[0].properties; map.getCanvas().style.cursor = "pointer";
       pop.setLngLat(e.features[0].geometry.coordinates).setHTML(`<div class="pop"><h4>${esc(p.name)} Station</h4><div class="row">~${Math.round(p.mins)} min to Flinders St (weekday AM, incl. wait)</div></div>`).addTo(map); });
     map.on("mouseleave", "stations", () => { map.getCanvas().style.cursor = ""; pop.remove(); });
+    const ccHTML = (c) => `<div class="pop"><h4>${esc(c.name)}</h4>
+      <div class="row">${[c.ldc && "Long day care", c.kinder && "Kindergarten"].filter(Boolean).join(" &middot; ")}${c.places ? " &middot; " + c.places + " places" : ""}</div>
+      <div class="fee"><span class="dot" style="background:${RATING_COL[c.rating] || "#9e9e9e"};width:9px;height:9px"></span> ${esc(c.rating)}${c.rating === "Not yet rated" ? "" : " NQS"}</div></div>`;
+    map.on("mouseenter", "childcare", (e) => { map.getCanvas().style.cursor = "pointer";
+      pop.setLngLat(e.features[0].geometry.coordinates).setHTML(ccHTML(childcare[e.features[0].properties.i])).addTo(map); });
+    map.on("mouseleave", "childcare", () => { map.getCanvas().style.cursor = ""; pop.remove(); });
 
     map.on("click", (e) => {
-      const hit = map.queryRenderedFeatures(e.point, { layers: schoolLayers.concat(["stations"]) });
+      const hit = map.queryRenderedFeatures(e.point, { layers: schoolLayers.concat(["stations", "childcare"]) });
       if (hit.length) return;
       const f = map.queryRenderedFeatures(e.point, { layers: ["hex-fill"] })[0];
       if (f) select(f.properties.i);
@@ -246,6 +261,7 @@
   const vis = (id, on) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
   ["primary", "secondary", "private", "selective"].forEach((k) => ($("t-" + k).onchange = (e) => vis("sch-" + k, e.target.checked)));
   $("t-stations").onchange = (e) => vis("stations", e.target.checked);
+  $("t-childcare").onchange = (e) => vis("childcare", e.target.checked);
   $("t-flight").onchange = (e) => vis("flight", e.target.checked);
   $("t-hazard").onchange = (e) => vis("hazard", e.target.checked);
   $("opacity").oninput = (e) => map.setPaintProperty("hex-fill", "fill-opacity", +e.target.value);
@@ -286,6 +302,12 @@
       if (c.key === "primary" && prim) note = esc(prim.name) + (prim.note ? " - " + prim.note : "");
       if (c.key === "secondary" && sec) note = esc(sec.name) + (sec.note ? " - " + sec.note : "");
       if (c.key === "commute" && cells.commute_pr[i]) note = "via drive &amp; park at station";
+      if (c.key === "childcare" && childcare.length) {
+        const near = nearestChildcare(i, 2);
+        note = near.map((x) => `${esc(x.c.name)} &ndash; ${esc(x.c.rating)} (${x.km < 1 ? Math.round(x.km * 100) * 10 + " m" : x.km.toFixed(1) + " km"} direct)`).join("<br>");
+        const anyM = cells.childcare_any_m && cells.childcare_any_m[i];
+        if (anyM != null && v != null && anyM < v - 50) note += `<br>Any approved centre: ${valueText(c, anyM)} walk`;
+      }
       if (c.key === "crime" && s.person != null) note = `${s.person} person + ${s.property} property crimes /1,000 (${esc(s.name)})`;
       const muted = !weights[c.key] ? ' style="opacity:.45"' : "";
       return `<div class="crit"${muted}><span class="dot ${band(c, v)}"></span><span>${c.label}</span><span class="val">${valueText(c, v, i)}</span>${note ? `<span class="note">${note}</span>` : ""}</div>`;
@@ -319,6 +341,11 @@
     const [lat, lon] = h3.cellToLatLng(cells.h3[i]);
     return schools.filter((s) => s.kind === kind)
       .map((s) => ({ s, km: h3.greatCircleDistance([lat, lon], [s.lat, s.lon], "km") }))
+      .sort((a, b) => a.km - b.km).slice(0, n);
+  }
+  function nearestChildcare(i, n) {
+    const [lat, lon] = h3.cellToLatLng(cells.h3[i]);
+    return childcare.map((c) => ({ c, km: h3.greatCircleDistance([lat, lon], [c.lat, c.lon], "km") }))
       .sort((a, b) => a.km - b.km).slice(0, n);
   }
   function schoolHTML(s) {

@@ -16,7 +16,7 @@ window.CRITERIA = [
   { key: "crime",     label: "Safety (crime index)",   group: "Safety",    weight: 12, dir: "low",  green: 35, yellow: 70,
     unit: "per 1,000", help: "Suburb crime index: (2 x crimes against the person + residential property crime) per 1,000 residents per year. Under 35 = very safe, 35-70 = safe, 70+ = less safe." },
   { key: "childcare", label: "Childcare (walk)",       group: "Family",    weight: 8,  dir: "low",  green: 1000, yellow: 2000,
-    unit: "m", help: "Walk to the nearest childcare centre or kindergarten (OpenStreetMap - may miss some centres)." },
+    unit: "m", help: "Walk to the nearest long day care centre or kindergarten rated Meeting NQS or better (ACECQA National Register)." },
   { key: "commute",   label: "Train to Flinders St",   group: "Transport", weight: 8,  dir: "low",  green: 30, yellow: 45,
     unit: "min", help: "Door-to-platform-to-Flinders St on a weekday morning: walk (or drive & park where quicker) to a station + train time incl. average wait and changes." },
   { key: "super",     label: "Supermarket (drive)",    group: "Everyday",  weight: 6,  dir: "low",  green: 5, yellow: 10,
