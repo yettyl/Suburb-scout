@@ -61,27 +61,12 @@ def population():
 
 
 def median_prices():
-    """Valuer-General 'median house by suburb' spreadsheet, if it has been downloaded."""
-    out = {}
-    for f in sorted(glob.glob(str(RAW / "prices/*.xls*"))):
-        try:
-            df = pd.read_excel(f, header=None)
-        except Exception as e:
-            print("  (skipping price file", f, e, ")", file=sys.stderr)
-            continue
-        # find the header row that contains 'Locality' / 'Suburb'
-        hdr = next(i for i in range(15) if df.iloc[i].astype(str).str.contains("ocality|uburb", regex=True).any())
-        df.columns = [str(x) for x in df.iloc[hdr]]
-        df = df.iloc[hdr + 1:]
-        name_col = [c for c in df.columns if re.search("ocality|uburb", c)][0]
-        num_cols = [c for c in df.columns if c != name_col]
-        for _, r in df.iterrows():
-            name = str(r[name_col]).strip().upper()
-            vals = [v for v in r[num_cols] if isinstance(v, (int, float)) and v == v and v > 50_000]
-            if name and vals:
-                out[name] = int(vals[-1])  # right-most price column = most recent period
-        print("  median prices loaded:", len(out), file=sys.stderr)
-    return out
+    """Suburb median house prices parsed from the Valuer-General PDF by prices.py."""
+    f = INTERIM / "prices.json"
+    if not f.exists():
+        return {}, ""
+    d = json.load(open(f))
+    return d["suburbs"], d["period"]
 
 
 def point_lookup(geoms, lon, lat):
@@ -154,7 +139,7 @@ def main():
     sub_hit = point_lookup([s[1] for s in subs], lon, lat)
     crime, crime_year = crime_table()
     pop = population()
-    prices = median_prices()
+    prices, price_period = median_prices()
     used = sorted(set(sub_hit[sub_hit >= 0]))
     remap = {old: i for i, old in enumerate(used)}
     suburbs = []
@@ -171,14 +156,19 @@ def main():
             rec["postcodes"] = r.postcodes
         elif name in crime.index:
             rec["postcodes"] = crime.loc[name].postcodes
-        if name in prices:
-            rec["median"] = prices[name]
+        pr = prices.get(name)
+        if pr and pr.get("smoothed"):
+            rec["median"] = pr["smoothed"]            # 12-month (median of last 4 quarters)
+            rec["median_q"] = pr["latest"]            # latest quarter
+            rec["median_n"] = pr["latest_sales"]      # sales in latest quarter
         suburbs.append(rec)
-    json.dump({"crime_year": crime_year, "suburbs": suburbs}, open(SITE_DATA / "suburbs.json", "w"),
+    json.dump({"crime_year": crime_year, "price_period": price_period, "suburbs": suburbs}, open(SITE_DATA / "suburbs.json", "w"),
               separators=(",", ":"))
     with_crime = [s["crime"] for s in suburbs if "crime" in s]
     print("suburbs", len(suburbs), "with crime index", len(with_crime),
           "pctiles", np.percentile(with_crime, [10, 25, 50, 75, 90]).round(1), file=sys.stderr)
+    missing = [s["name"] for s in suburbs if "median" not in s and (s.get("pop") or 0) > 1000]
+    print("suburbs with median price", sum("median" in s for s in suburbs), "| missing (pop>1000):", missing, file=sys.stderr)
 
     # ---------- hazards & flight paths ----------
     hz = np.zeros(n, dtype=np.int8)  # bitmask: 1 bushfire-prone area, 2 bushfire overlay, 4 flood overlay, 8 airport noise

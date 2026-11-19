@@ -92,7 +92,8 @@
     const crit = C.find((c) => c.key === layerKey);
     for (let i = 0; i < N; i++) {
       const p = hexFeatures[i].properties;
-      if (!crit) { const o = overall(i); p.v = o == null ? -1 : o; }
+      if (layerKey === "price") { const s = suburbs[cells.sub[i]]; p.v = s && s.median ? s.median : -1; }
+      else if (!crit) { const o = overall(i); p.v = o == null ? -1 : o; }
       else { const b = band(crit, Number.isNaN(RAW[crit.key][i]) ? null : RAW[crit.key][i]); p.v = { green: 100, yellow: 50, red: 0, none: -1 }[b]; }
     }
     const src = map.getSource("hex");
@@ -103,6 +104,13 @@
 
   const rampExpr = ["case", ["<", ["get", "v"], 0], COL.none,
     ["interpolate", ["linear"], ["get", "v"], 35, COL.red, 50, "#ec6a3d", 65, COL.yellow, 80, "#8cc152", 92, COL.green]];
+
+  // median house price bands (information only - not part of the score)
+  const PRICE_BANDS = [[0, "#f2f0f7", "under $800k"], [800000, "#dadaeb", "$800k - $1.2m"], [1200000, "#bcbddc", "$1.2m - $1.6m"],
+    [1600000, "#9e9ac8", "$1.6m - $2.2m"], [2200000, "#756bb1", "$2.2m - $3m"], [3000000, "#54278f", "$3m+"]];
+  const priceExpr = ["case", ["<", ["get", "v"], 0], COL.none,
+    ["step", ["get", "v"], PRICE_BANDS[0][1], ...PRICE_BANDS.slice(1).flatMap(([t, c]) => [t, c])]];
+  const money = (v) => v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "m" : "$" + Math.round(v / 1000) + "k";
 
   map.on("load", () => {
     recolour();
@@ -178,8 +186,13 @@
   // ---------- UI: layer select & legend ----------
   const sel = $("layer");
   sel.innerHTML = `<option value="overall">Overall score (weighted)</option>` +
-    C.map((c) => `<option value="${c.key}">${c.label}</option>`).join("");
-  sel.onchange = () => { layerKey = sel.value; recolour(); };
+    C.map((c) => `<option value="${c.key}">${c.label}</option>`).join("") +
+    `<option value="price">Median house price (info only)</option>`;
+  sel.onchange = () => {
+    layerKey = sel.value;
+    map.setPaintProperty("hex-fill", "fill-color", layerKey === "price" ? priceExpr : rampExpr);
+    recolour();
+  };
 
   function fmtThreshold(c, which) {
     const t = c[which];
@@ -188,6 +201,12 @@
   }
   function renderLegend() {
     const c = C.find((x) => x.key === layerKey);
+    if (layerKey === "price") {
+      $("legend").innerHTML = `<div class="keys">${PRICE_BANDS.map(([, col, t]) => `<div class="key"><span class="dot" style="background:${col}"></span>${t}</div>`).join("")}
+        <div class="key"><span class="dot none"></span>Too few house sales to report</div></div>
+        <p class="hint">Suburb median house price, 12 months to ${esc(subData.price_period || "latest quarter")} (Valuer-General Victoria). Shown for information &ndash; it does not affect the score.</p>`;
+      return;
+    }
     if (!c) {
       $("legend").innerHTML = `<div class="ramp"></div><div class="ramp-labels"><span>&le;35 poor</span><span>65 ok</span><span>92+ great</span></div>
         <p class="hint">Weighted blend of all factors. Click any hexagon for the breakdown.</p>`;
@@ -284,7 +303,7 @@
         <div style="display:flex;align-items:flex-start"><div class="score-badge" style="background:${COL[ob] || COL.none}">${o == null ? "-" : Math.round(o)}<small>/ 100</small></div>
         <button class="close" id="close-detail" aria-label="Close">&times;</button></div></div>
       <div class="facts">
-        <div class="fact"><b>${s.median ? "$" + (s.median / 1e6 >= 1 ? (s.median / 1e6).toFixed(2) + "m" : Math.round(s.median / 1000) + "k") : "n/a"}</b><span>Median house price (${esc(s.name || "suburb")})</span></div>
+        <div class="fact"><b>${s.median ? money(s.median) : "n/a"}</b><span>Median house price, 12 months (${esc(s.name || "suburb")})${s.median_q ? `<br>Latest quarter ${money(s.median_q)}, ${s.median_n} sale${s.median_n === 1 ? "" : "s"}` : ""}</span></div>
         <div class="fact"><b>${s.pop ? s.pop.toLocaleString() : "n/a"}</b><span>Residents (Census 2021)</span></div>
       </div>
       ${flags.length ? `<div class="flags">${flags.join("")}</div>` : ""}
