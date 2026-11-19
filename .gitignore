@@ -1,0 +1,6 @@
+# large downloaded source data (re-download with the pipeline) and local Python env
+data/raw/
+data/interim/
+.venv/
+__pycache__/
+.DS_Store
