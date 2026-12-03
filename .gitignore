@@ -4,3 +4,7 @@ data/interim/
 .venv/
 __pycache__/
 .DS_Store
+
+# never commit credentials
+*token*
+*.rtf
