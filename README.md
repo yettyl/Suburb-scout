@@ -1,4 +1,4 @@
-# Suburb Scout – Melbourne
+# Whereto – Melbourne
 
 An interactive heatmap that scores every ~0.1 km² hexagon within 30 km of Flinders Street
 on schools, transport, green space, safety and everyday amenities, using open public data.
