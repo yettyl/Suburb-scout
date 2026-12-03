@@ -1,4 +1,4 @@
-"""Step 1: pull roads + points of interest out of the Melbourne OpenStreetMap extract.
+"""Step 1: pull roads + points of interest for metro Melbourne out of the Victoria OpenStreetMap extract.
 
 Outputs (data/interim/):
   roads.npz   - edge list (node ids, lengths, drive speeds, walk/drive flags) + node coords
@@ -17,7 +17,13 @@ from shapely import wkb
 from shapely.geometry import LineString
 
 ROOT = Path(__file__).resolve().parents[1]
-PBF = ROOT / "data/raw/osm/Melbourne.osm.pbf"
+from common import EXTRACT_BBOX
+PBF = ROOT / "data/raw/osm/victoria.osm.pbf"
+W, S, E, N = EXTRACT_BBOX
+
+
+def inside(lon, lat):
+    return W <= lon <= E and S <= lat <= N
 OUT = ROOT / "data/interim"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -85,10 +91,13 @@ class Handler(osmium.SimpleHandler):
 
     def node(self, n):
         cats = self.classify(n.tags)
-        if cats and n.location.valid():
+        if cats and n.location.valid() and inside(n.location.lon, n.location.lat):
             self.add_poi(cats, n.location.lon, n.location.lat, n.tags)
 
     def way(self, w):
+        ends = [n.location for n in (w.nodes[0], w.nodes[len(w.nodes) - 1]) if n.location.valid()] if len(w.nodes) else []
+        if not any(inside(l.lon, l.lat) for l in ends):
+            return
         hw = w.tags.get("highway")
         if hw and w.tags.get("area") != "yes":
             access = w.tags.get("access", "")
@@ -137,6 +146,9 @@ class Handler(osmium.SimpleHandler):
         try:
             geom = wkb.loads(self.wkb.create_multipolygon(a), hex=True)
         except Exception:
+            return
+        c0 = geom.representative_point()
+        if not inside(c0.x, c0.y):
             return
         if cats:
             c = geom.representative_point()

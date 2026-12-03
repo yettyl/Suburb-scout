@@ -1,37 +1,33 @@
-/* Suburb Scout - heatmap of Melbourne neighbourhood scores. */
+/* Whereto - heatmap of neighbourhood scores for the city set in config.js (window.CITY). */
 (async function () {
-  const C = window.CRITERIA, COL = window.COLORS;
-  const WKEY = "suburb-scout-weights-v1";
+  const C = window.CRITERIA, COL = window.COLORS, CITY = window.CITY;
+  const WKEY = "whereto-weights-v2";   // v2: criteria trimmed to the school-centric set
   const $ = (id) => document.getElementById(id);
+  $("coverage").textContent = `Now covering ${CITY.name} (${CITY.coverage})`;
 
   // ---------- load data ----------
-  const get = (f) => fetch("data/" + f).then((r) => r.json());
+  const get = (f) => fetch("data/" + f, { cache: "no-cache" }).then((r) => r.json()); // revalidate so data updates show straight away
   const [cells, schools, subData, stations, meta] = await Promise.all(
     ["cells.json", "schools.json", "suburbs.json", "stations.json", "meta.json"].map(get));
   const suburbs = subData.suburbs;
   const childcare = await get("childcare.json").catch(() => []);
+  const metro = await get("metro.json").catch(() => null);   // outline of the 31 metropolitan councils
   const RATING_COL = { Excellent: "#00695c", Exceeding: "#1a9850", Meeting: "#7cb342", "Working Towards": "#f2b632", "Significant Improvement Required": "#d73027", "Not yet rated": "#9e9e9e" };
+  $("hub").textContent = CITY.hub;
   $("crime-year").textContent = "year to June " + subData.crime_year;
   $("built").textContent = "Data built " + meta.built + " - " + meta.cells.toLocaleString() + " hexagons.";
   const N = cells.h3.length;
 
   // ---------- raw value per criterion per cell ----------
   const icsea = (i) => (i >= 0 && schools[i] ? schools[i].icsea : null);
-  function hazardLevel(h) { return (h & 6) ? 2 : (h & 1) ? 1 : 0; }
   function raw(key, i) {
     switch (key) {
       case "primary": return icsea(cells.prim[i]);
       case "secondary": return icsea(cells.sec[i]);
       case "private": return cells.private_km[i];
-      case "station": return cells.station_m[i];
-      case "green": return cells.green_m[i];
       case "crime": { const s = suburbs[cells.sub[i]]; return s && s.crime != null ? s.crime : null; }
       case "childcare": return cells.childcare_m[i];
       case "commute": return cells.commute_min[i];
-      case "super": return cells.super_min[i];
-      case "gp": return cells.gp_min[i];
-      case "hospital": return cells.hosp_min[i];
-      case "hazard": return hazardLevel(cells.hz[i]);
     }
   }
   function band(c, v) {
@@ -42,7 +38,6 @@
   // continuous 0-100 points: 100 inside green, 50 at the yellow/red boundary, 0 well into red
   function points(c, v) {
     if (v == null) return null;
-    if (c.key === "hazard") return [100, 50, 0][v];
     let g = c.green, y = c.yellow, x = v;
     if (c.dir === "high") { g = -g; y = -y; x = -x; }
     if (x <= g) return 100;
@@ -74,8 +69,9 @@
   const map = new maplibregl.Map({
     container: "map",
     style: "https://tiles.openfreemap.org/styles/positron",
-    center: window.MAP_CENTRE, zoom: 10.2, minZoom: 8.5, maxZoom: 17,
-    attributionControl: { compact: true, customAttribution: "Data: DataVic, ACARA, CSA Victoria, PTV, ABS, &copy; OpenStreetMap" },
+    center: window.MAP_CENTRE, zoom: 9.4, minZoom: 8, maxZoom: 17,
+    maxBounds: metro && metro.bbox ? [[metro.bbox[0] - 0.6, metro.bbox[1] - 0.4], [metro.bbox[2] + 0.6, metro.bbox[3] + 0.4]] : undefined,
+    attributionControl: { compact: true, customAttribution: "<a href=\"disclaimer.html\">Disclaimer</a> | Data: DataVic, ACARA, CSA Victoria, PTV, ABS, &copy; OpenStreetMap" },
   });
   new ResizeObserver(() => map.resize()).observe($("map"));
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
@@ -98,35 +94,40 @@
       else if (!crit) { const o = overall(i); p.v = o == null ? -1 : o; }
       else { const b = band(crit, Number.isNaN(RAW[crit.key][i]) ? null : RAW[crit.key][i]); p.v = { green: 100, yellow: 50, red: 0, none: -1 }[b]; }
     }
-    const src = map.getSource("hex");
-    if (src) src.setData(hexFC);
+    // colours live in feature-state: far faster than re-sending ~80k hexagons to the map on every change
+    if (map.getSource("hex")) for (let i = 0; i < N; i++) map.setFeatureState({ source: "hex", id: i }, { v: hexFeatures[i].properties.v });
     renderLegend();
     if (selected != null) showDetail(selected);
   }
 
-  const rampExpr = ["case", ["<", ["get", "v"], 0], COL.none,
-    ["interpolate", ["linear"], ["get", "v"], 35, COL.red, 50, "#ec6a3d", 65, COL.yellow, 80, "#8cc152", 92, COL.green]];
+  const V = ["coalesce", ["feature-state", "v"], -1];
+  const rampExpr = ["case", ["<", V, 0], COL.none,
+    ["interpolate", ["linear"], V, 35, COL.red, 50, "#ec6a3d", 65, COL.yellow, 80, "#8cc152", 92, COL.green]];
 
   // median house price bands (information only - not part of the score)
   const PRICE_BANDS = [[0, "#f2f0f7", "under $800k"], [800000, "#dadaeb", "$800k - $1.2m"], [1200000, "#bcbddc", "$1.2m - $1.6m"],
     [1600000, "#9e9ac8", "$1.6m - $2.2m"], [2200000, "#756bb1", "$2.2m - $3m"], [3000000, "#54278f", "$3m+"]];
-  const priceExpr = ["case", ["<", ["get", "v"], 0], COL.none,
-    ["step", ["get", "v"], PRICE_BANDS[0][1], ...PRICE_BANDS.slice(1).flatMap(([t, c]) => [t, c])]];
+  const priceExpr = ["case", ["<", V, 0], COL.none,
+    ["step", V, PRICE_BANDS[0][1], ...PRICE_BANDS.slice(1).flatMap(([t, c]) => [t, c])]];
   const money = (v) => v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "m" : "$" + Math.round(v / 1000) + "k";
 
   map.on("load", () => {
-    recolour();
     map.addSource("hex", { type: "geojson", data: hexFC });
     const firstLabel = (map.getStyle().layers.find((l) => l.type === "symbol") || {}).id;
     map.addLayer({ id: "hex-fill", type: "fill", source: "hex", paint: { "fill-color": rampExpr, "fill-opacity": 0.6 } }, firstLabel);
     map.addLayer({ id: "hex-line", type: "line", source: "hex", minzoom: 12.5,
       paint: { "line-color": "#ffffff", "line-width": 0.4, "line-opacity": 0.6 } }, firstLabel);
+    if (metro) {   // grey out everything outside the covered area and draw its border
+      map.addSource("metro", { type: "geojson", data: metro });
+      map.addLayer({ id: "metro-mask", type: "fill", source: "metro", filter: ["==", ["get", "kind"], "mask"],
+        paint: { "fill-color": "#8a8f98", "fill-opacity": 0.38 } }, firstLabel);
+      map.addLayer({ id: "metro-border", type: "line", source: "metro", filter: ["==", ["get", "kind"], "border"],
+        paint: { "line-color": "#4a5160", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1, 13, 2.2], "line-opacity": 0.8 } }, firstLabel);
+    }
+    recolour();
 
-    // overlay highlights (flight path / hazards)
+    // flood & bushfire overlay areas (warning only, not scored)
     const flagFC = (bitTest) => ({ type: "FeatureCollection", features: hexFeatures.filter((f, i) => bitTest(cells.hz[i])) });
-    map.addSource("flight", { type: "geojson", data: flagFC((h) => h & 8) });
-    map.addLayer({ id: "flight", type: "fill", source: "flight", layout: { visibility: "none" },
-      paint: { "fill-color": "#5b4bc4", "fill-opacity": 0.45, "fill-outline-color": "#3d2f9c" } });
     map.addSource("hazard", { type: "geojson", data: flagFC((h) => h & 6) });
     map.addLayer({ id: "hazard", type: "fill", source: "hazard", layout: { visibility: "none" },
       paint: { "fill-color": "#1d1d1d", "fill-opacity": 0.35 } });
@@ -153,7 +154,7 @@
     // childcare centres, coloured by National Quality Standard rating
     map.addSource("childcare", { type: "geojson", data: { type: "FeatureCollection", features: childcare.map((c, i) => ({
       type: "Feature", properties: { i, col: RATING_COL[c.rating] || "#9e9e9e" }, geometry: { type: "Point", coordinates: [c.lon, c.lat] } })) } });
-    map.addLayer({ id: "childcare", type: "circle", source: "childcare", layout: { visibility: "none" },
+    map.addLayer({ id: "childcare", type: "circle", source: "childcare", layout: { visibility: $("t-childcare").checked ? "visible" : "none" },
       paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 2, 14, 6], "circle-color": ["get", "col"],
         "circle-stroke-color": "#fff", "circle-stroke-width": 1 } });
 
@@ -170,14 +171,16 @@
 
     // hover popups
     const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8, maxWidth: "280px" });
+    const pinPop = new maplibregl.Popup({ closeButton: true, closeOnClick: true, offset: 8, maxWidth: "280px" });
     const schoolLayers = Object.keys(kinds).map((k) => "sch-" + k);
     schoolLayers.forEach((id) => {
       map.on("mouseenter", id, (e) => { map.getCanvas().style.cursor = "pointer"; pop.setLngLat(e.features[0].geometry.coordinates).setHTML(schoolHTML(schools[e.features[0].properties.i])).addTo(map); });
       map.on("mouseleave", id, () => { map.getCanvas().style.cursor = ""; pop.remove(); });
-      map.on("click", id, (e) => { pop.setLngLat(e.features[0].geometry.coordinates).setHTML(schoolHTML(schools[e.features[0].properties.i])).addTo(map); });
+      // click pins a popup with a close button, so the fee-schedule link can be clicked
+      map.on("click", id, (e) => { pop.remove(); pinPop.setLngLat(e.features[0].geometry.coordinates).setHTML(schoolHTML(schools[e.features[0].properties.i])).addTo(map); });
     });
     map.on("mouseenter", "stations", (e) => { const p = e.features[0].properties; map.getCanvas().style.cursor = "pointer";
-      pop.setLngLat(e.features[0].geometry.coordinates).setHTML(`<div class="pop"><h4>${esc(p.name)} Station</h4><div class="row">~${Math.round(p.mins)} min to Flinders St (weekday AM, incl. wait)</div></div>`).addTo(map); });
+      pop.setLngLat(e.features[0].geometry.coordinates).setHTML(`<div class="pop"><h4>${esc(p.name)} Station</h4><div class="row">~${Math.round(p.mins)} min to the CBD (${esc(CITY.hub)}; weekday AM, incl. wait)</div></div>`).addTo(map); });
     map.on("mouseleave", "stations", () => { map.getCanvas().style.cursor = ""; pop.remove(); });
     const ccHTML = (c) => `<div class="pop"><h4>${esc(c.name)}</h4>
       <div class="row">${[c.ldc && "Long day care", c.kinder && "Kindergarten"].filter(Boolean).join(" &middot; ")}${c.places ? " &middot; " + c.places + " places" : ""}</div>
@@ -219,7 +222,7 @@
     if (layerKey === "price") {
       $("legend").innerHTML = `<div class="keys">${PRICE_BANDS.map(([, col, t]) => `<div class="key"><span class="dot" style="background:${col}"></span>${t}</div>`).join("")}
         <div class="key"><span class="dot none"></span>Too few house sales to report</div></div>
-        <p class="hint">Suburb median house price, 12 months to ${esc(subData.price_period || "latest quarter")} (Valuer-General Victoria). Shown for information &ndash; it does not affect the score.</p>`;
+        <p class="hint">Suburb median house price (houses of all sizes), 12 months to ${esc(subData.price_period || "latest quarter")} (Valuer-General Victoria). Click a hexagon for the unit median. Shown for information &ndash; it does not affect the score.</p>`;
       return;
     }
     if (!c) {
@@ -228,8 +231,7 @@
       return;
     }
     let rows;
-    if (c.key === "hazard") rows = [["green", "Not in a mapped hazard area"], ["yellow", "Bushfire Prone Area"], ["red", "Bushfire or flood overlay"]];
-    else if (c.dir === "high") rows = [["green", `${c.unit} ${c.green}+`], ["yellow", `${c.unit} ${c.yellow} - ${c.green - 1}`], ["red", `${c.unit} under ${c.yellow}`]];
+    if (c.dir === "high") rows = [["green", `${c.unit} ${c.green}+`], ["yellow", `${c.unit} ${c.yellow} - ${c.green - 1}`], ["red", `${c.unit} under ${c.yellow}`]];
     else rows = [["green", `under ${fmtThreshold(c, "green")}`], ["yellow", `${fmtThreshold(c, "green")} - ${fmtThreshold(c, "yellow")}`], ["red", `${fmtThreshold(c, "yellow")}+`]];
     if (c.key === "crime") rows = [["green", "Very safe (under 35)"], ["yellow", "Safe (35 - 70)"], ["red", "Less safe (70+)"]];
     rows.push(["none", "No data"]);
@@ -262,7 +264,6 @@
   ["primary", "secondary", "private", "selective"].forEach((k) => ($("t-" + k).onchange = (e) => vis("sch-" + k, e.target.checked)));
   $("t-stations").onchange = (e) => vis("stations", e.target.checked);
   $("t-childcare").onchange = (e) => vis("childcare", e.target.checked);
-  $("t-flight").onchange = (e) => vis("flight", e.target.checked);
   $("t-hazard").onchange = (e) => vis("hazard", e.target.checked);
   $("opacity").oninput = (e) => map.setPaintProperty("hex-fill", "fill-opacity", +e.target.value);
   $("collapse").onclick = () => $("panel").classList.toggle("collapsed");
@@ -288,7 +289,7 @@
       case "km": return v.toFixed(1) + " km";
       case "min": return Math.round(v) + " min";
       case "per 1,000": return v.toFixed(0) + " /1,000";
-      default: return c.key === "hazard" ? ["None", "Bushfire prone", "Overlay"][v] : String(v);
+      default: return String(v);
     }
   }
   function showDetail(i) {
@@ -301,7 +302,7 @@
       let note = "";
       if (c.key === "primary" && prim) note = esc(prim.name) + (prim.note ? " - " + prim.note : "");
       if (c.key === "secondary" && sec) note = esc(sec.name) + (sec.note ? " - " + sec.note : "");
-      if (c.key === "commute" && cells.commute_pr[i]) note = "via drive &amp; park at station";
+      if (c.key === "commute") note = `To ${esc(CITY.hub)}, ` + (cells.commute_pr[i] ? "drive &amp; park at a station" : "walking to the nearest station");
       if (c.key === "childcare" && childcare.length) {
         const near = nearestChildcare(i, 2);
         note = near.map((x) => `${esc(x.c.name)} &ndash; ${esc(x.c.rating)} (${x.km < 1 ? Math.round(x.km * 100) * 10 + " m" : x.km.toFixed(1) + " km"} direct)`).join("<br>");
@@ -316,7 +317,6 @@
     if (cells.hz[i] & 2) flags.push(`<span class="flag">Bushfire Management Overlay</span>`);
     if (cells.hz[i] & 4) flags.push(`<span class="flag">Flood overlay</span>`);
     if ((cells.hz[i] & 1) && !(cells.hz[i] & 2)) flags.push(`<span class="flag">Bushfire Prone Area</span>`);
-    if (cells.hz[i] & 8) flags.push(`<span class="flag info">Airport noise / flight path zone</span>`);
     const nearPriv = nearestSchools(i, "private", 3);
     $("detail").hidden = false;
     $("detail").innerHTML = `
@@ -325,17 +325,36 @@
         <div style="display:flex;align-items:flex-start"><div class="score-badge" style="background:${COL[ob] || COL.none}">${o == null ? "-" : Math.round(o)}<small>/ 100</small></div>
         <button class="close" id="close-detail" aria-label="Close">&times;</button></div></div>
       <div class="facts">
-        <div class="fact"><b>${s.median ? money(s.median) : "n/a"}</b><span>Median house price, 12 months (${esc(s.name || "suburb")})${s.median_q ? `<br>Latest quarter ${money(s.median_q)}, ${s.median_n} sale${s.median_n === 1 ? "" : "s"}` : ""}</span></div>
-        <div class="fact"><b>${s.pop ? s.pop.toLocaleString() : "n/a"}</b><span>Residents (Census 2021)</span></div>
+        <div class="fact"><b>${s.median ? money(s.median) : "n/a"}</b><span>Median house price${s.median_n ? `<br>${s.median_n} sale${s.median_n === 1 ? "" : "s"} last quarter` : ""}</span></div>
+        <div class="fact"><b>${s.unit_median ? money(s.unit_median) : "n/a"}</b><span>Median unit price${s.unit_median_n ? `<br>${s.unit_median_n} sale${s.unit_median_n === 1 ? "" : "s"} last quarter` : ""}</span></div>
       </div>
+      <p class="fine">${esc(s.name || "Suburb")}, 12 months to ${esc(subData.price_period || "latest quarter")}, all sizes (Valuer-General Victoria).</p>
+      ${demoHTML(s)}
       ${flags.length ? `<div class="flags">${flags.join("")}</div>` : ""}
       <div style="margin-top:10px">${rows}</div>
       <div class="crit"><span></span><span>Closest private high schools</span><span></span>
-        <span class="note">${nearPriv.map((x) => `${esc(x.s.name)} &ndash; ${x.km.toFixed(1)} km${x.s.fee ? ", ~$" + x.s.fee.amount.toLocaleString() + "/yr" : ""}`).join("<br>")}</span></div>
+        <span class="note">${nearPriv.map((x) => `${esc(x.s.name)} &ndash; ${x.km.toFixed(1)} km${x.s.fee && x.s.fee.amount ? ", $" + x.s.fee.amount.toLocaleString() + "/yr (" + esc(x.s.fee.year) + ")" : ""}`).join("<br>")}</span></div>
       <p class="hint">Dashed green line = primary zone, blue line = Year 7 zone. Confirm at findmyschool.vic.gov.au.</p>`;
     $("close-detail").onclick = () => { $("detail").hidden = true; selected = null;
       map.getSource("sel").setData({ type: "FeatureCollection", features: [] });
       map.setFilter("zone-prim", ["==", ["get", "s"], -99]); map.setFilter("zone-sec", ["==", ["get", "s"], -99]); };
+  }
+  // short Census profile for the suburb (ABS Census 2021)
+  function demoHTML(s) {
+    if (!s.pop) return "";
+    const pc = (v) => (v == null ? "n/a" : v + "%");
+    const items = [
+      [s.pop.toLocaleString(), "residents"],
+      [pc(s.kids), "aged 0&ndash;14"],
+      [pc(s.fam_kids), "of families have a child under 15"],
+      [s.age ?? "n/a", "median age"],
+      [s.hh_inc ? "$" + s.hh_inc.toLocaleString() : "n/a", "median household income /week"],
+      [pc(s.owner), "of homes owner-occupied"],
+      [pc(s.os_born), "born overseas"],
+      [pc(s.oth_lang), "speak a language other than English at home"],
+    ];
+    return `<div class="demo"><h4>Who lives here <span>Census 2021, ${esc(s.name || "")}</span></h4>
+      <div class="demo-grid">${items.map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join("")}</div></div>`;
   }
   function nearestSchools(i, kind, n) {
     const [lat, lon] = h3.cellToLatLng(cells.h3[i]);
@@ -350,8 +369,15 @@
   }
   function schoolHTML(s) {
     const sector = s.kind === "selective" ? "Government selective-entry (exam)" : s.sector;
-    const fee = s.fee ? `<div class="fee">Year 12 tuition ~$${s.fee.amount.toLocaleString()}/yr (${esc(s.fee.year)})</div><div class="row">Approximate, from a third-party list &ndash; confirm with the school</div>` :
-      (s.kind === "private" ? `<div class="row">Fees: not in our list yet${s.sector === "Catholic" ? " (Catholic colleges are typically $8k&ndash;$20k)" : ""}</div>` : "");
+    const f = s.fee, link = (u, t) => /^https?:\/\//i.test(u || "") ? ` <a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : "";
+    let fee = "";
+    if (s.kind === "private") {
+      if (f && f.amount) fee = `<div class="fee">${esc(f.level || "Year 12")} tuition $${f.amount.toLocaleString()}/yr (${esc(f.year)})</div>
+        <div class="row">From the school's published fee schedule${f.checked ? ", checked " + esc(f.checked) : ""}. Levies and charges may be extra.${link(f.url, "Fee schedule&nbsp;&rarr;")}</div>
+        ${f.note ? `<div class="row">${esc(f.note.charAt(0).toUpperCase() + f.note.slice(1))}.</div>` : ""}`;
+      else if (f) fee = `<div class="row">Fees not shown: ${esc(f.note || "not found on the school's website")}.${link(f.url || s.url, f.url ? "Fees page&nbsp;&rarr;" : "School website&nbsp;&rarr;")}</div>`;
+      else fee = `<div class="row">Fees not checked yet.${link(s.url, "School website&nbsp;&rarr;")}</div>`;
+    }
     return `<div class="pop"><h4>${esc(s.name)}</h4>
       <div class="row">${esc(sector)}${s.type ? " &middot; " + esc(s.type) : ""}${s.years ? " &middot; " + esc(s.years) : ""}</div>
       <div class="row">ICSEA ${s.icsea ?? "n/a"}${s.enrol ? " &middot; " + s.enrol.toLocaleString() + " students" : ""}</div>${fee}
@@ -391,7 +417,8 @@
     const exact = local.find((x) => x.label.toLowerCase() === q.toLowerCase()) || (/^\d{4}$/.test(q) && local[0]);
     if (exact) return pick(exact);
     try {
-      const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=au&viewbox=144.55,-37.45,145.40,-38.15&bounded=1&q=" + encodeURIComponent(q);
+      const bb = metro && metro.bbox ? metro.bbox : [144.55, -38.15, 145.40, -37.45];
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=au&viewbox=${bb[0]},${bb[3]},${bb[2]},${bb[1]}&bounded=1&q=` + encodeURIComponent(q);
       const r = await fetch(url, { headers: { "Accept-Language": "en" } }).then((x) => x.json());
       if (r && r[0]) return goTo(+r[0].lon, +r[0].lat, 15, r[0].display_name.split(",").slice(0, 2).join(","));
     } catch (e) { /* fall through */ }
@@ -403,7 +430,7 @@
     const h = h3.latLngToCell(lat, lon, 9);
     const i = idxByH3.get(h);
     if (i != null) select(i, label);
-    else { $("detail").hidden = false; $("detail").innerHTML = `<p>That location is outside the scored area (30 km of the CBD, land only).</p>`; }
+    else { $("detail").hidden = false; $("detail").innerHTML = `<p>That location is outside the scored area (${esc(CITY.name)}, ${esc(CITY.coverage)}, on land with a street nearby).</p>`; }
   }
 
   function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }

@@ -1,9 +1,9 @@
 """Step 2: hexagon grid + network travel distances/times to each amenity type.
 
 Outputs data/interim/grid.npz with, per hexagon:
-  h3 id, centre lon/lat, walk metres to station / green space / childcare,
-  drive minutes to supermarket / GP / emergency hospital,
-  road km to nearest private secondary school, train commute minutes to Flinders Street.
+  h3 id, centre lon/lat, walk metres to the nearest station and childcare centre,
+  road km to nearest private secondary school, train commute minutes to the CBD station (walk if a station is within
+  WALKABLE_STATION_M, otherwise drive, park & ride).
 """
 import json
 import math
@@ -18,34 +18,44 @@ from scipy.spatial import cKDTree
 from shapely.geometry import shape, Point
 from shapely.strtree import STRtree
 
-from common import ROOT, INTERIM, CENTRE, RADIUS_KM, H3_RES, EXTRACT_BBOX, project, haversine_m
+from common import ROOT, INTERIM, CENTRE, H3_RES, EXTRACT_BBOX, project, haversine_m, area
 import gtfs_commute
 import schools as schools_mod
 
 WALK_SPEED_M_PER_MIN = 80  # ~4.8 km/h
+PARK_RIDE_MAX_DRIVE_MIN = 45   # drive & park: best station within this drive (remote areas: the nearest station)
+NO_PARK_RIDE_KM = 2.5          # no park & ride at stations this close to the CBD station
+WALKABLE_STATION_M = 1200  # nearest station within this walk (~15 min): walk + train; further: drive, park + train
+
+
+ROAD_MAX_M = 400   # hexagons with no street within this distance (national parks, forests) are left out
 
 
 def make_grid():
-    lat0, lon0 = CENTRE
-    # all cells within radius
-    centre_cell = h3.latlng_to_cell(lat0, lon0, H3_RES)
-    k = int(RADIUS_KM * 1000 / (h3.average_hexagon_edge_length(H3_RES, "m") * 1.5)) + 2
-    cells = h3.grid_disk(centre_cell, k)
+    """Hexagons covering the 31 metropolitan councils, on land, with a street nearby."""
+    cells = h3.geo_to_cells(area().__geo_interface__, H3_RES)
     loc = json.load(open(ROOT / "data/raw/vic/localities.json"))
-    polys = [shape(f["geometry"]) for f in loc["features"]]
-    tree = STRtree(polys)
-    out = []
-    w, s, e, n = EXTRACT_BBOX
+    tree = STRtree([shape(f["geometry"]) for f in loc["features"]])
+    r = np.load(INTERIM / "roads.npz")
+    used = np.unique(np.concatenate([r["u"][r["drive"]], r["v"][r["drive"]]]))
+    pos = np.searchsorted(r["ids"], used) if np.all(np.diff(r["ids"]) > 0) else None
+    if pos is None:
+        order = np.argsort(r["ids"])
+        pos = order[np.searchsorted(r["ids"], used, sorter=order)]
+    roads = cKDTree(project(r["coords"][pos]))
+    out, no_land, no_road = [], 0, 0
     for c in cells:
         lat, lon = h3.cell_to_latlng(c)
-        if haversine_m(lat0, lon0, lat, lon) > RADIUS_KM * 1000:
-            continue
-        if not (w <= lon <= e and s <= lat <= n):
-            continue
         if len(tree.query(Point(lon, lat), predicate="intersects")) == 0:
+            no_land += 1
             continue  # in the bay / outside Victoria's land localities
         out.append((c, lon, lat))
-    print("cells", len(out), file=sys.stderr)
+    xy = project(np.array([(lon, lat) for _, lon, lat in out]))
+    dist, _ = roads.query(xy)
+    keep = dist <= ROAD_MAX_M
+    no_road = int((~keep).sum())
+    out = [o for o, k in zip(out, keep) if k]
+    print(f"cells {len(out)} (dropped {no_land} on water, {no_road} with no street within {ROAD_MAX_M} m)", file=sys.stderr)
     return out
 
 
@@ -90,6 +100,12 @@ class Network:
         G = self.G if weight is None else weight
         return dijkstra(G, directed=False, indices=i, min_only=True)
 
+    def nearest_source(self, node_idx):
+        """For every node: network cost to the nearest of node_idx, and which node that is."""
+        dist, _, src = dijkstra(self.G, directed=False, indices=np.unique(node_idx), min_only=True,
+                                return_predecessors=True)
+        return dist, src
+
     def cost_with_offsets(self, node_idx, offsets):
         """Cost from every node to min over sources of (offset + network cost).
         Implemented with a virtual super-source node connected to every source."""
@@ -119,10 +135,6 @@ def main():
     st_ll = np.array([(s["lon"], s["lat"]) for s in stations])
     res["walk_station_m"] = walk.nearest_cost(st_ll)[snap_i] + snap_d
 
-    green_pts = [(p[0], p[1]) for p in green["park"]] + [tuple(p) for p in green["river"]] + \
-                [tuple(p) for p in green["trail"]] + [(p["lon"], p["lat"]) for p in pois["playground"]]
-    res["walk_green_m"] = walk.nearest_cost(np.array(green_pts))[snap_i] + snap_d
-    res["walk_playground_m"] = walk.nearest_cost(pts(pois["playground"]))[snap_i] + snap_d
     cc_file = INTERIM / "childcare.json"
     if cc_file.exists():  # ACECQA national register (geocoded) - preferred
         cc = json.load(open(cc_file))
@@ -133,25 +145,43 @@ def main():
         res["walk_childcare_m"] = walk.nearest_cost(pts(pois["childcare"]))[snap_i] + snap_d
         res["walk_childcare_any_m"] = res["walk_childcare_m"]
 
-    # commute: walk to any station (minutes) + that station's train time to Flinders St
+    # commute = get to the NEAREST station + that station's train time to the CBD station.
+    # Nearest station within WALKABLE_STATION_M on foot: walk there. Otherwise: drive to the nearest
+    # station by road, plus 5 min to park and reach the platform.
+    st_mins = np.array([s["mins"] for s in stations])
+
+    def train_mins(snapped_nodes):
+        best = {}
+        for node, m in zip(snapped_nodes, st_mins):
+            best[node] = min(m, best.get(node, 1e9))
+        return best
+
     sd, si = walk.snap(st_ll)
-    offs_m = np.array([s["mins"] for s in stations]) * WALK_SPEED_M_PER_MIN + sd
-    commute_m = walk.cost_with_offsets(si, offs_m)
-    walk_commute = (commute_m[snap_i] + snap_d) / WALK_SPEED_M_PER_MIN
+    wdist, wsrc = walk.nearest_source(si)
+    wmins = train_mins(si)
+    walk_commute = (wdist[snap_i] + snap_d) / WALK_SPEED_M_PER_MIN + np.array([wmins.get(n, np.nan) for n in wsrc[snap_i]])
 
     # ---------------- driving ----------------
     drive = Network("drive")
     dd, di = drive.snap(lonlat)
     access_min = dd / 250  # walk/drive from cell centre onto the road graph (~15 km/h)
-    # park & ride: drive to a station + 5 min to park and reach the platform
+    # drive & park: best (drive + 5 min to park and reach the platform + train) among stations within
+    # PARK_RIDE_MAX_DRIVE_MIN, skipping stations near the CBD (no commuter parking there).
+    # Remote areas with no station in that range: the nearest station.
     sdd, sdi = drive.snap(st_ll)
-    drive_commute = drive.cost_with_offsets(sdi, np.array([s["mins"] for s in stations]) + 5)[di] + access_min
-    res["commute_min"] = np.minimum(walk_commute, drive_commute)
-    res["commute_mode"] = (drive_commute < walk_commute).astype(np.int8)  # 1 = park & ride
-    res["drive_super_min"] = drive.nearest_cost(pts(pois["supermarket"]))[di] + access_min
-    res["drive_gp_min"] = drive.nearest_cost(pts(pois["gp"]))[di] + access_min
-    eds = list(pois["hospital_ed"]) + [p for p in pois["hospital"] if p["name"] in EXTRA_EDS]
-    res["drive_hospital_min"] = drive.nearest_cost(pts(eds))[di] + access_min
+    pr = [k for k, s in enumerate(stations) if haversine_m(s["lat"], s["lon"], *CENTRE) > NO_PARK_RIDE_KM * 1000]
+    best = np.full(drive.G.shape[0], np.inf)
+    for k in pr:
+        d = dijkstra(drive.G, directed=False, indices=sdi[k], limit=PARK_RIDE_MAX_DRIVE_MIN)
+        np.minimum(best, d + 5 + st_mins[k], out=best)
+    if not np.isfinite(best[di]).all():
+        ddist, dsrc = drive.nearest_source(sdi)
+        dmins = train_mins(sdi)
+        best = np.where(np.isfinite(best), best, ddist + 5 + np.array([dmins.get(n, np.nan) for n in dsrc]))
+    drive_commute = best[di] + access_min
+    park_ride = res["walk_station_m"] > WALKABLE_STATION_M
+    res["commute_min"] = np.where(park_ride, drive_commute, walk_commute)
+    res["commute_mode"] = park_ride.astype(np.int8)  # 1 = drive, park & ride
     # road distance (km) to nearest non-government secondary school
     G_len = coo_matrix((np.maximum(drive.length_w, 1e-3), (drive.ui, drive.vi)),
                        shape=(drive.n + 1, drive.n + 1)).tocsr()
@@ -165,7 +195,6 @@ def main():
 
 
 # hospitals with 24h emergency departments that OSM doesn't tag emergency=yes
-EXTRA_EDS = {"Dandenong Hospital"}
 
 if __name__ == "__main__":
     main()

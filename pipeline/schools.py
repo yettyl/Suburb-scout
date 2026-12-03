@@ -7,7 +7,7 @@ from functools import lru_cache
 
 import pandas as pd
 
-from common import RAW, ROOT, CENTRE, RADIUS_KM, haversine_m
+from common import RAW, ROOT, near_area
 
 SELECTIVE = ["Melbourne High School", "MacRobertson Girls High School", "Nossal High School",
              "Suzanne Cory High School", "John Monash Science School", "Elizabeth Blackburn Sciences"]
@@ -32,8 +32,7 @@ def acara():
     l = l[l.State == "VIC"][["ACARA SML ID", "Latitude", "Longitude", "Special school"]]
     d = p.merge(l, on="ACARA SML ID", how="left")
     d = d[d["School Type"] != "Special"]
-    d["dist_km"] = [haversine_m(CENTRE[0], CENTRE[1], la, lo) / 1000 if la == la else 1e9
-                    for la, lo in zip(d.Latitude, d.Longitude)]
+    d["near"] = [near_area(lo, la) for la, lo in zip(d.Latitude, d.Longitude)]
     d["key"] = d["School Name"].map(norm)
     return d
 
@@ -51,7 +50,7 @@ def record(r, kind):
 def private_secondary():
     d = acara()
     d = d[d["School Sector"].isin(["Catholic", "Independent"]) & d["School Type"].isin(["Secondary", "Combined"])
-          & (d.dist_km < RADIUS_KM + 8)]
+          & d.near]
     # keep campuses that actually teach secondary years
     d = d[~d["Year Range"].astype(str).str.fullmatch(r"(Prep|U|K)-[1-6]")]
     fees = load_fees()
@@ -64,12 +63,16 @@ def private_secondary():
 
 
 def load_fees():
+    """Reviewed fees, one row per school, each taken from the school's own published fee schedule.
+    A row with no amount means we looked and the school does not publish fees online."""
     fees = {}
     if FEES_CSV.exists():
         for row in csv.DictReader(open(FEES_CSV)):
-            if row.get("year12_fee"):
-                fees[norm(row["school"])] = {"amount": int(row["year12_fee"]), "year": row.get("fee_year", ""),
-                                             "source": row.get("source", "")}
+            amt = (row.get("year12_fee") or "").strip()
+            fees[norm(row["school"])] = {"amount": int(amt) if amt else None, "year": row.get("fee_year", ""),
+                                         "level": row.get("level", ""),
+                                         "includes": row.get("includes", ""), "url": row.get("source_url", ""),
+                                         "checked": row.get("checked", ""), "note": row.get("note", "")}
     return fees
 
 

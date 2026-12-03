@@ -1,50 +1,195 @@
-school,year12_fee,fee_year,source
-Lauriston Girls' School,46800,2026,compareprivateschools.com.au (unverified)
-St Catherine's School,46360,2026,compareprivateschools.com.au (unverified)
-Melbourne Grammar School,46230,2026,compareprivateschools.com.au (unverified)
-Scotch College,45249,2026,compareprivateschools.com.au (unverified)
-Wesley College,45206,2026,compareprivateschools.com.au (unverified)
-Trinity Grammar School Kew,44984,2026,compareprivateschools.com.au (unverified)
-Camberwell Grammar School,44366,2026,compareprivateschools.com.au (unverified)
-Mount Scopus Memorial College,44095,2026,compareprivateschools.com.au (unverified)
-Methodist Ladies' College,43785,2026,compareprivateschools.com.au (unverified)
-Carey Baptist Grammar School,42660,2026,compareprivateschools.com.au (unverified)
-Bialik College,41980,2026,compareprivateschools.com.au (unverified)
-Firbank Grammar School,41804,2026,compareprivateschools.com.au (unverified)
-Haileybury College,41685,2026,compareprivateschools.com.au (unverified)
-Fintona Girls' School,41590,2026,compareprivateschools.com.au (unverified)
-Korowa Anglican Girls' School,41280,2026,compareprivateschools.com.au (unverified)
-Brighton Grammar School,41068,2026,compareprivateschools.com.au (unverified)
-Xavier College,40880,2026,compareprivateschools.com.au (unverified)
-Caulfield Grammar School,40770,2026,compareprivateschools.com.au (unverified)
-The King David School,40688,2026,compareprivateschools.com.au (unverified)
-Presbyterian Ladies' College,40000,2026,compareprivateschools.com.au (unverified)
-Loreto Mandeville Hall,39810,2026,compareprivateschools.com.au (unverified)
-Genazzano FCJ College,39629,2026,compareprivateschools.com.au (unverified)
-Tintern Grammar,35892,2026,compareprivateschools.com.au (unverified)
-Sacre Coeur,35445,2026,compareprivateschools.com.au (unverified)
-St Kevin's College,33790,2026,compareprivateschools.com.au (unverified)
-Ruyton Girls' School,33420,2026,compareprivateschools.com.au (unverified)
-Mentone Grammar School,32598,2026,compareprivateschools.com.au (unverified)
-St Leonard's College,31820,2026,compareprivateschools.com.au (unverified)
-St Michael's Grammar School,31820,2026,compareprivateschools.com.au (unverified)
-Ivanhoe Grammar School,29680,2026,compareprivateschools.com.au (unverified)
-Camberwell Girls Grammar School,29680,2026,compareprivateschools.com.au (unverified)
-Penleigh and Essendon Grammar School,27960,2026,compareprivateschools.com.au (unverified)
-Yarra Valley Grammar,27820,2026,compareprivateschools.com.au (unverified)
-Westbourne Grammar School,27820,2026,compareprivateschools.com.au (unverified)
-Strathcona Baptist Girls' Grammar,26420,2026,compareprivateschools.com.au (unverified)
-Lowther Hall Anglican Grammar School,24820,2026,compareprivateschools.com.au (unverified)
-Siena College Ltd,24220,2026,compareprivateschools.com.au (unverified)
-Overnewton Anglican Community College,23750,2026,compareprivateschools.com.au (unverified)
-Huntingtower School,19095,2026,compareprivateschools.com.au (unverified)
-Whitefriars College,17973,2026,compareprivateschools.com.au (unverified)
-De La Salle College,16140,2026,compareprivateschools.com.au (unverified)
-Donvale Christian College,14950,2026,compareprivateschools.com.au (unverified)
-Star of the Sea College,12820,2026,compareprivateschools.com.au (unverified)
-St Bernard's College,11280,2026,compareprivateschools.com.au (unverified)
-St Bede's College,10810,2026,compareprivateschools.com.au (unverified)
-Avila College,10546,2026,compareprivateschools.com.au (unverified)
-Aquinas College,10020,2026,compareprivateschools.com.au (unverified)
-Parade College,9790,2026,compareprivateschools.com.au (unverified)
-Marian College,7820,2026,compareprivateschools.com.au (unverified)
+school,year12_fee,fee_year,level,includes,source_url,checked,note
+Academy of Mary Immaculate,13310,2027,,tuition,https://www.academy.vic.edu.au/wp-content/uploads/2024/09/2027-Annual-Fees.pdf,2026-12-03,
+Adass Israel School,,,,,,2026-12-03,not found on the school's website
+Aitken College,11076,2027,,tuition,https://aitkencollege.edu.au/docs/Admissions/school-fees-2027.pdf,2026-12-03,
+Al Iman College,,,,,https://www.aliman.vic.edu.au/page/fee-schedule,2026-12-03,not found on the school's website
+Al Siraat College,4152,2027,Secondary,tuition,https://www.alsiraat.vic.edu.au/downloads/ASC%20Fees%202027%20with%20grade%2012%20CL.pdf,2026-12-03,"plus a Year 12 levy of $2,332"
+Al-Taqwa College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Alia College,,,,,,2026-12-03,not found on the school's website
+Alice Miller School,,,,,,2026-12-03,not found on the school's website
+Alphington Grammar School,,,,,https://alphington.vic.edu.au/wp-content/uploads/2026/09/2027-Prep-to-Year-12-Fees.pdf,2026-12-03,not found on the school's website
+Antonine College,4800,2027,Years 7-12,tuition,https://antonine.s3.ap-southeast-2.amazonaws.com/uploads/2026/Fee-Schedule-and-Policy-2027.pdf,2026-12-03,
+Aquinas College,10620,2027,,tuition,https://media.digistormhosting.com.au/ac-au-vic-612-website/documents/Links-requested/Fees-and-Charges-2027-Booklet_FA.pdf?v=1794358401,2026-12-03,
+Australian International Academy of Education,,,,,,2026-12-03,not found on the school's website
+Ave Maria College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Avila College,11183,2027,,tuition,https://www.avila.vic.edu.au/wp-content/uploads/2026/11/2027-Avila-College-School-Fees-Levies-and-Charges-Schedule.pdf,2026-12-03,
+Bacchus Marsh Grammar,16824,2027,,tuition,https://www.bmg.vic.edu.au/wp-content/uploads/2026/11/BMG-Fee-Schedule-2027.pdf,2026-12-03,
+Balcombe Grammar School,14260,2027,Years 11-12,tuition,https://www.balcombegrammar.vic.edu.au/enrolments/school-fees/,2026-12-03,
+Bayside Christian College,10994,2027,VCE,tuition,https://www.baysidecc.vic.edu.au/wp-content/uploads/2027-Schedule-of-Fees-Charges-FINAL.pdf,2026-12-03,first child
+Beaconhills College,13526,2027,Years 10-12,tuition,https://www.beaconhills.vic.edu.au/wp-content/uploads/2026/09/Tuition-Fees_2027.pdf,2026-12-03,"plus a capital levy of $1,150"
+Belgrave Heights Christian School,,,,,https://bhcs.vic.edu.au/enrolments/fees/,2026-12-03,not found on the school's website
+Beth Rivkah Ladies College,,,,,https://ybr.vic.edu.au/fees-and-ybr-caps,2026-12-03,fees are assessed per family
+Bialik College,41980,2026,,tuition,https://media.digistormhosting.com.au/bc-au-vic-153-website/content/Prep-Y12-fees.pdf?v=1766018824,2026-12-03,
+Billanook College,22305,2027,Years 10-12,tuition,https://billanook.vic.edu.au/enrolment/fees/,2026-12-03,
+Brighton Grammar School,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Camberwell Girls Grammar School,42666,2027,,tuition,https://cggs.vic.edu.au/wp-content/uploads/2026/10/2027_Local-Business-Regulations_Fees.pdf,2026-12-03,net tuition after government funding
+Camberwell Grammar School,,,,,https://www.cgs.vic.edu.au/enrolment/enrolment-process/fees-and-charges-for-all-australian-residents,2026-12-03,not found on the school's website
+Carey Baptist Grammar School,45200,2027,,tuition,https://www.carey.com.au/enrolment/fees-charges,2026-12-03,
+Caroline Chisholm Catholic College,,,,,,2026-12-03,not found on the school's website
+Casey Grammar School,10116,2027,Years 11-12,tuition,https://www.caseygrammar.vic.edu.au/wp-content/uploads/2026/11/cgs-fee-schedule-2027.pdf,2026-12-03,
+Catholic Ladies' College Ltd,14733,2027,,tuition,https://clc.vic.edu.au/wp-content/uploads/2026/11/2027-Fees-schedule.pdf,2026-12-03,
+Catholic Regional College Caroline Springs,5715,2027,Year 7,tuition,https://www.crccs.vic.edu.au/enrolment-1/college-tuition-fee,2026-12-03,school teaches Years 7-10
+Catholic Regional College North Keilor,,,,,,2026-12-03,not found on the school's website
+Catholic Regional College St Albans,2470,2027,Years 7-10,tuition,https://www.crcstalbans.catholic.edu.au/wp-content/uploads/2026/11/2027-Fees.pdf,2026-12-03,school teaches Years 7-10
+Catholic Regional College Sydenham,5950,2027,,tuition,https://crcs.vic.edu.au/media/1722/school_fee_payment_agreement.pdf,2026-12-03,
+Caulfield Grammar School,42789,2027,,tuition,https://www.caulfieldgs.vic.edu.au/wp-content/uploads/2026/09/Scale-of-Fees-2027.pdf,2026-12-03,
+Chairo Christian School,,,,,https://www.chairo.vic.edu.au/fee-schedule,2026-12-03,not found on the school's website
+Cheder Levi Yitzchok Inc,,,,,,2026-12-03,not found on the school's website
+Christway College,10050,2027,,tuition,https://christway.vic.edu.au/wp-content/uploads/2026/09/2027-Fee-Schedule-Kingston-Campus.pdf,2026-12-03,Kingston campus
+Cornish College,28331,2027,,tuition,https://www.cornishcollege.vic.edu.au/wp-content/uploads/2027-Tution-Fees-Charges-Notice.pdf,2026-12-03,
+Darul Ulum College of Victoria,3740,2027,Years 7-10,tuition,http://www.dulum.vic.edu.au/fawkner/page/fee-schedule-2027,2026-12-03,
+De La Salle College,17593,2027,,tuition,https://www.delasalle.vic.edu.au/wp-content/uploads/2026/10/2027-Schedule-of-Fees-and-Levies-website-final.pdf,2026-12-03,
+Divrei Emineh,,,,,,2026-12-03,not found on the school's website
+Djerriwarrh Community & Education Services - Djerriwarrh Community College,,,,,,2026-12-03,not found on the school's website
+Donvale Christian College,15945,2027,VCE,tuition,https://www.donvale.vic.edu.au/uploads/Fee-Schedule-2027.pdf,2026-12-03,
+East Preston Islamic College,,,,,https://www.epic.vic.edu.au/fees/,2026-12-03,not found on the school's website
+Edinburgh College,11705,2027,,tuition,https://edinburghcollege.vic.edu.au/enrolment/fees,2026-12-03,
+Eltham College,,,,,,2026-12-03,not found on the school's website
+Emmanuel College,,,,,,2026-12-03,not found on the school's website
+Emmaus College,,,,,https://www.emmaus.vic.edu.au/enrolments/fees,2026-12-03,not found on the school's website
+Fernbrook School,,,,,,2026-12-03,not found on the school's website
+Fintona Girls' School,44916,2027,,tuition,https://www.fintona.vic.edu.au/enrolment/fees/,2026-12-03,
+Firbank Grammar School,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Flinders Christian Community College,11960,2027,VCE,tuition,https://media.digistormhosting.com.au/fccc-au-vic-306-website-2022/content/Tyabb/2027-TY-MM-JC-Fees-Schedule-FINAL-291026.pdf,2026-12-03,first child; Tyabb campus
+Genazzano FCJ College,43600,2027,Years 7-12,tuition,https://www.genazzano.vic.edu.au/wp-content/uploads/2027-Genazzano-Domestic-Fee-Schedule.pdf,2026-12-03,
+Gilson College,,,,,,2026-12-03,not found on the school's website
+Glenroy Private,2350,2026,,tuition,https://www.glenroyprivate.vic.edu.au/fee-schedule/,2026-12-03,
+Global Village Learning,,,,,,2026-12-03,not found on the school's website
+Good News Lutheran College,,,,,https://static1.squarespace.com/static/66fcba33f8c3fd5ed696efcb/t/6af59b092443c27acb65f535/1794480905147/GNLC+2027+Fees+Tarneit+%26+Mambourin.pdf,2026-12-03,not found on the school's website
+Haileybury College,43980,2027,Years 9-12,tuition,https://www.haileybury.com.au/admissions/fees-and-payments,2026-12-03,
+Harkaway Hills College,,,,,https://www.harkawayhills.vic.edu.au/enrolments/,2026-12-03,not found on the school's website
+Heathdale Christian College,13373,2027,,tuition,https://www.heathdale.vic.edu.au/enrol/fee-calculator,2026-12-03,Werribee campus
+Heritage College,9078,2027,Years 11-12,tuition,https://heritagecollege.com.au/enrolment/fees,2026-12-03,"plus a levy of $1,805"
+Heritage College Knox,9974,2027,,tuition,https://cdn.prod.website-files.com/62a878799558fd3e1667229d/6af2840ee850d9cbbc6e36ff_cbc0e9270308c663ab7fbbcde10c117e_2027%20Fee%20Schedule.pdf,2026-12-03,
+Hillcrest Christian College,11160,2027,VCE/DP,tuition,https://www.hillcrest.vic.edu.au/wp-content/uploads/2026/10/2027-HCC-Fee-Schedule.pdf,2026-12-03,
+Hume Anglican Grammar,10750,2027,,tuition,https://www.humegrammar.vic.edu.au/enrolment/fees,2026-12-03,
+Huntingtower School,,,,,https://www.huntingtower.vic.edu.au/admissions/fees-payments,2026-12-03,not found on the school's website
+Ignatius Learning Centre,,,,,,2026-12-03,not found on the school's website
+Ilim College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Islamic College of Melbourne,5471,2027,Years 11-12,tuition,https://cms.icom.vic.edu.au/wp-content/uploads/2026/10/ICOM-2027-College-Fee-Schedule.pdf,2026-12-03,
+Islamic College of Sport,,,,,https://islamiccollegeofsport.com.au/fees/,2026-12-03,not found on the school's website
+Ivanhoe Girls' Grammar School,38900,2027,Years 11-12,tuition,https://media.digistormhosting.com.au/iggs-au-vic-231-website/documents/Fees/Fees-2027-Local.pdf?v=1788818168,2026-12-03,
+Ivanhoe Grammar School,37400,2027,,tuition,https://media.igs.vic.edu.au/downloads/WEBSITE/Fees/2027/IvanhoeCampusScheduleofFees2027.pdf,2026-12-03,Ivanhoe campus
+Japanese School of Melbourne,,,,,,2026-12-03,not found on the school's website
+John Paul College,8200,2027,Years 10-12,tuition,https://media.digistormhosting.com.au/jpc-au-vic-1039-website-2023/content/2027-Fee-Schedule-Payment-Options-1.pdf?v=1795651614,2026-12-03,
+Kilbreda College,9800,2027,,tuition,https://www.kilbreda.vic.edu.au/wp-content/uploads/2026/11/2027-Fee-Schedule-A4-2.pdf,2026-12-03,
+Killester College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Kilvington Grammar School,40588,2027,,tuition,https://www.kilvington.vic.edu.au/enrol/tuition,2026-12-03,
+Kingswood College,,,,,https://www.kingswoodcollege.vic.edu.au/enrolment-and-tours/fees,2026-12-03,not found on the school's website
+Kolbe Catholic College,5765,2026,,tuition,https://www.kolbecc.catholic.edu.au/enrolment/fee-policy,2026-12-03,
+Korowa Anglican Girls' School,43740,2027,,tuition,https://www.korowa.vic.edu.au/enrolments/school-fees,2026-12-03,
+Lakeside College,8890,2027,Years 11-12,tuition,https://www.lakeside.vic.edu.au/enrolments/fee-schedule,2026-12-03,first child
+Lauriston Girls' School,49100,2027,,tuition,https://www.lauriston.vic.edu.au/wp-content/uploads/2026/09/LGS-Business-Notice-Domestic-2027.pdf,2026-12-03,
+Leibler Yavneh College,,,,,,2026-12-03,not found on the school's website
+Lighthouse Christian College,,,,,,2026-12-03,not found on the school's website
+Lighthouse Christian College Cranbourne,,,,,https://lighthousecranbourne.vic.edu.au/files/latestN.pdf,2026-12-03,not found on the school's website
+Little Yarra Steiner School,11360,2026,Class 11-12,tuition,https://lyss.vic.edu.au/wp-content/uploads/2026/06/2026-LYSS-Fee-Schedule.pdf,2026-12-03,"includes a $1,000 capital levy"
+Loreto Mandeville Hall,,,,,https://www.loretotoorak.vic.edu.au/join-the-journey/enrolments/scholarships/,2026-12-03,not found on the school's website
+Lowther Hall Anglican Grammar School,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Loyola College,10030,2026,,tuition,https://loyola-vic.s3.ap-southeast-2.amazonaws.com/uploads/2026-Schedule-of-Fees.pdf,2026-12-03,
+Luther College,24462,2027,,tuition,https://www.luther.vic.edu.au/admissions/fees/,2026-12-03,
+Lysterfield Lake College,12474,2027,Years 7-9,tuition,https://www.lysterfieldlake.vic.edu.au/enrolments/,2026-12-03,
+MacKillop Catholic Regional College,,,,,,2026-12-03,not found on the school's website
+Maranatha Christian School,,,,,https://www.maranatha.vic.edu.au/enrolment/fee-information-and-enrolment-process/,2026-12-03,not found on the school's website
+Marcellin College,17970,2027,,tuition,https://cdn.prod.website-files.com/63297a19b276572e2343c0da/6b075d9b9885e267304be0b7_2027%20Schedule%20of%20Fees.pdf,2026-12-03,
+Marian College,,,,,https://www.mariansw.catholic.edu.au/enrolments/fees-uniform-transport,2026-12-03,not found on the school's website
+Marymede Catholic College,8763,2026,,tuition,https://www.marymede.vic.edu.au/enrolments/school-fees,2026-12-03,
+Mater Christi College,9195,2026,,tuition,https://cdn.prod.website-files.com/64f652bf0acbfc277dfd7aab/6915586cb406f04d8bc1a482_MCC-Fee%20Schedule%20(tourPack)%20-%202026.pdf,2026-12-03,
+Mazenod College,11330,2027,,tuition,https://www.mazenod.vic.edu.au/admissions/school-fees,2026-12-03,
+Melbourne Girls Grammar,49900,2027,Years 11-12,tuition,https://www.mggs.vic.edu.au/enrolments/fees,2026-12-03,
+Melbourne Grammar School,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Melbourne Montessori College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Melbourne Rudolf Steiner School,14520,2025,,tuition,https://mrss.vic.edu.au/enrolments/2025-fee-schedule/,2026-12-03,latest schedule on the school's website
+Melton Christian College,7700,2027,,tuition,https://mcc.vic.edu.au/assets/uploads/2026/11/Fee-Schedule-2027-Onsite.pdf,2026-12-03,
+Mentone Girls' Grammar School,35500,2027,Years 11-12,tuition,https://mentone.sfo2.cdn.digitaloceanspaces.com/public/Enrolments/Fees/2027-Domestic-Fee-Schedule.pdf,2026-12-03,
+Mentone Grammar School,34195,2027,,tuition,https://www.mentonegrammar.net/wp-content/uploads/2026/10/4234-MG-Schedule-of-Fees-2027_Local-FA.pdf,2026-12-03,
+Mercy College,7160,2027,Years 7-12,tuition,https://cdn.prod.website-files.com/5e7bd5fda355b61f4b29e975/6ad6952d6aa83311d3a4372e_Mercy%20College%202027%20School%20Fees.pdf,2026-12-03,
+Mernda Hills Christian College,10512,2027,Years 11-12,tuition,https://asv.vic.edu.au/uploads/merndaHills/MHCC_2027_FeeSchedule.pdf,2026-12-03,
+Methodist Ladies' College,46410,2027,,tuition,https://mlcdatastore.blob.core.windows.net/mlc-cdms-ext-docs/Schedule%20of%20Fees%20and%20Charges.pdf,2026-12-03,
+Minaret College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Mooroolbark Grammar,,,,,https://melbourneappliedscholasticsschool.com.au/fees/,2026-12-03,not found on the school's website
+Mount Evelyn Christian School,11995,2026,Years 10-12,tuition,https://static1.squarespace.com/static/68a53b36181a3d79186ae10d/t/6adfd3b38e417864b2332638/1793053619243/2026+Fee+Schedule+%288%29.pdf,2026-12-03,first child
+Mount Lilydale Mercy College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Mount Scopus Memorial College,,,,,https://www.scopus.vic.edu.au/enrolments/enrolling-at-scopus/fees-and-policies,2026-12-03,not found on the school's website
+Mount St Joseph Girls' College,,,,,https://www.msj.vic.edu.au/enrolments/tuition-fees,2026-12-03,not found on the school's website
+Mt Hira College,,,,,https://www.mthira.vic.edu.au/wp-content/uploads/2027-New-School-Fees-Schedule-1.pdf,2026-12-03,not found on the school's website
+Muhammadiyah Australia College,,,,,https://img1.wsimg.com/blobby/go/92694d48-1976-44e7-9979-3827a2069c53/downloads/d0b617bd-61dd-432f-bb19-0b91f8884acb/School%20fee%202027%20(4).pdf?ver=1796101148835,2026-12-03,not found on the school's website
+My College,,,,,https://mycollege.vic.edu.au/enrollments/,2026-12-03,not found on the school's website
+Nazareth College,6677,2026,,tuition,https://www.nazareth.vic.edu.au/wp-content/uploads/NC_FeeSchedule_2026.pdf,2026-12-03,
+Newhaven College,10820,2027,Years 9-12,tuition,https://newhavencol.s3.ap-southeast-2.amazonaws.com/uploads/2027-Fees-Letter.pdf,2026-12-03,
+Northside Christian College,,,,,https://www.ncc.vic.edu.au/fee-schedule,2026-12-03,not found on the school's website
+Nunawading Christian College - Secondary,16130,2027,Years 11-12,tuition,https://nunawading.vic.edu.au/admissions/fees,2026-12-03,
+OakTree College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Oakleigh Grammar,15100,2027,,tuition,https://www.oakleighgrammar.vic.edu.au/uploads/Documents/Fees-Charges/2027-Prep-to-Year-12-Fees-Schedule.pdf,2026-12-03,
+OneSchool Global Vic,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Our Lady of Mercy College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Our Lady of Sion College,,,,,https://cdn.prod.website-files.com/5b2826a56966d7160e936811/6aeba5882441703b7a21093e_2027%20Tuition%20Fees.pdf,2026-12-03,not found on the school's website
+Our Lady of the Sacred Heart College,12490,2027,,tuition,https://www.olsh.vic.edu.au:443/enrolment/fees,2026-12-03,
+Overnewton Anglican Community College,24600,2027,,tuition,https://media.digistormhosting.com.au/oacc-au-vic-626-website-2025/documents/2027-Fee-Schedule.pdf?v=1791768553,2026-12-03,
+Oxley Christian College,17810,2026,,tuition,https://www.oxley.vic.edu.au/resources/fees,2026-12-03,
+Ozford College,,,,,https://ozford.edu.au/admissions/fees/,2026-12-03,not found on the school's website
+Padua College,9895,2027,Years 11-12,tuition,https://www.padua.vic.edu.au/uploads/03-Enrolments/Fees/Padua-College-2027-Fee-Schedule.pdf,2026-12-03,
+Parade College,10769,2027,,tuition,https://www.parade.vic.edu.au/siteassets/Files/Booklets/2027-Fee-Schedule.pdf,2026-12-03,
+Peninsula Grammar,37218,2027,,tuition,https://www.peninsulagrammar.vic.edu.au/wp-content/uploads/2026/10/2027-Fee-Statement-Domestic-Students.pdf,2026-12-03,
+Penleigh & Essendon Grammar School,30141,2027,,tuition,https://www.pegs.vic.edu.au/wp-content/uploads/2026/11/2027-Scale-of-Fees.pdf,2026-12-03,
+Penola Catholic College,5570,2027,Years 11-12,tuition,https://www.penola.vic.edu.au/enrolments/fees-levies,2026-12-03,
+Plenty River College,,,,,,2026-12-03,not found on the school's website
+Plenty Valley Christian College,13760,2027,Years 11-12,tuition,https://www.pvcc.vic.edu.au/wp-content/uploads/2026/09/2027-Schedule-of-Fees.pdf,2026-12-03,
+Presbyterian Ladies' College,59592,2027,,tuition,https://media.digistormhosting.com.au/plcm-au-vic-819-website-2025/documents/2027-Fee-Handbook.pdf?v=1789089045,2026-12-03,
+"Preshil, The Margaret Lyttle Memorial School",38200,2027,,tuition,https://preshil.vic.edu.au/assets/main/PDFs/Preshil-2027-Fee-Schedule.pdf,2026-12-03,
+Red Rock Christian College,5306,2027,Years 11-12,tuition,https://redrock.vic.edu.au/fees-tuition/,2026-12-03,first child
+Ruyton Girls' School,46791,2027,Years 11-12,tuition,https://media.digistormhosting.com.au/rgs-au-vic-1073-website-2023/documents/Fees/Ruyton-2027-Fees-and-Charges-Schedule.pdf?v=1792387047,2026-12-03,
+SEDA College (Victoria),,,,,https://seda.vic.edu.au/join-us/student-fees/,2026-12-03,fees vary by program
+Sacre Coeur,38210,2027,,tuition,https://www.sacrecoeur.vic.edu.au/enrol/fees,2026-12-03,
+Sacred Heart Girls' College,12624,2027,,tuition,https://shgc.s3.ap-southeast-2.amazonaws.com/uploads/fees/2027-Fees.pdf,2026-12-03,
+Salesian College Chadstone,12877,2027,,tuition,https://www.salesian.vic.edu.au/wp-content/uploads/2026/11/2027-Fees-Schdeule-Updated.pdf,2026-12-03,
+Salesian College Sunbury,,,,,https://www.salesiansunbury.vic.edu.au/current-families/fees-and-payments,2026-12-03,not found on the school's website
+Santa Maria College,11400,2027,Years 7-12,tuition,https://cdn.prod.website-files.com/5f559b86ca1584810be4d878/6afbaff4acfa73580971d04f_2027%20Fee%20Schedule.pdf,2026-12-03,
+Scotch College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Siena College Ltd,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Simonds Catholic College,7930,2027,,tuition,https://www.sccmelb.catholic.edu.au/enrol/fees,2026-12-03,
+Sirius College,,,,,https://www.sirius.vic.edu.au/enrolment/school-fees/,2026-12-03,not found on the school's website
+Sophia Mundi Steiner School,22850,2027,,tuition,https://media.digistormhosting.com.au/smss-au-vic-1137-website-2023/content/2027-Fee-Policy.pdf?v=1793766114,2026-12-03,
+Southern Cross Grammar,16100,2027,,tuition,https://www.scg.vic.edu.au/fees/,2026-12-03,
+St Aloysius College,10050,2027,,tuition,https://media.digistormhosting.com.au/sac-au-vic-809-website/documents/St-Aloysius-College-Fee-Schedule-2027.pdf?v=1790138757,2026-12-03,
+St Andrews Christian College,11400,2026,,tuition,https://standrews-vic.s3.ap-southeast-2.amazonaws.com/siteassets/SACC-Schedule-of-Fees-2026.pdf?v=1765160310,2026-12-03,
+St Bede's College,12050,2027,,tuition,https://www.stbedes.catholic.edu.au/wp-content/uploads/2026/11/SBC_2027-College-Fees_201126.pdf,2026-12-03,
+St Bernard's College,12870,2026,,tuition,https://www.sbc.vic.edu.au/enrolments/fees-and-charges,2026-12-03,
+St Catherine's School,39860,2027,Years 7-12,tuition,https://www.stcatherines.net.au/wp-content/uploads/2026/10/2027_Business_Practices_Domestic.pdf,2026-12-03,
+St Columba's College,14920,2027,,tuition,https://www.columba.vic.edu.au/wp-content/uploads/2026/11/St-Columbas-College-Annual-Tuition-Fee-Statement-2027-1.pdf,2026-12-03,
+St Francis Catholic College,,,,,,2026-12-03,not found on the school's website
+St Francis Xavier College,8250,2027,All years,tuition,https://sfx.vic.edu.au/cms/content/uploads/2026/10/2027-Education-Fees-Final-2.pdf,2026-12-03,
+St John's College Preston,9725,2026,Years 11-12,tuition,https://www.stjohnspreston.vic.edu.au/assets/uploads/2025/11/Annual-Fees-2026.pdf,2026-12-03,
+St John's Regional College,5480,2027,,tuition,https://www.sjrc.vic.edu.au/wp-content/uploads/2026/11/104052a1-753c-4125-8506-d389b89050dc.pdf,2026-12-03,
+St Joseph's College,8894,2027,,tuition,https://stjosephs.com.au/wp-content/uploads/2027-Tuition-Fee-Information-1.pdf,2026-12-03,
+St Kevin's College,,,,,https://www.stkevins.vic.edu.au/open-day-school-tours,2026-12-03,not found on the school's website
+St Leonard's College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+St Margaret's Berwick Grammar,29505,2027,Years 11-12,tuition,https://stmargarets.vic.edu.au/static/7198dac0ab527f6611bc8712441597a1/2027-Fees-and-Charges-Domestic.pdf,2026-12-03,
+St Mary's College Melbourne,13389,2027,,tuition,https://stmaryscollege.s3.ap-southeast-2.amazonaws.com/uploads/St-Marys-Images/Enrolments/Fees/2027_Schedule_of_Fees.pdf?v=1794967867,2026-12-03,
+St Mary's Coptic Orthodox College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+St Michael's Grammar School,37536,2027,,tuition,https://www.stmichaels.vic.edu.au/enrolments/fees,2026-12-03,
+St Monica's College - Davisson Street,,,,,,2026-12-03,the school's website couldn't be checked automatically
+St Paul's Anglican Grammar School,16262,2027,,tuition,https://www.stpaulsags.vic.edu.au/wp-content/uploads/2026/11/Fee-Brochure-2027.pdf,2026-12-03,
+St Peter's College,7680,2027,All years,tuition,https://www.stpeters.vic.edu.au/wp-content/uploads/2026/11/2027-Education-Fee-Snapshot.pdf,2026-12-03,"includes books, camps and technology levies"
+St Thomas Aquinas College,4109,2026,Secondary,tuition,https://www.stac.vic.edu.au/wp-content/uploads/2026/03/2026-Fee-Schedule-.pdf,2026-12-03,first child; plus a Year 12 charge of $880
+Star of the Sea College,17850,2027,,tuition,https://starmelb.catholic.edu.au/enrolments/fees/,2026-12-03,
+Strathcona Baptist Girls' Grammar,42940,2027,,tuition,https://www.strathcona.vic.edu.au/wp-content/uploads/2027_Fee_Pack_Domestic_Students.pdf,2026-12-03,
+The Avenue School,,,,,,2026-12-03,not found on the school's website
+The King David School,40688,2026,,tuition,https://cdn.prod.website-files.com/693601d0a24bd9a413fa18d6/6960612c9dc6a450d62ce5f6_2026%20KDS%20Fee%20Schedule%20with%20Asst%20Fees%20.pdf,2026-12-03,
+The Knox School,29982,2027,,tuition,https://www.knox.vic.edu.au/enrolment/fees/,2026-12-03,
+Thomas Carr College,6600,2026,,tuition,https://www.thomascarr.vic.edu.au/wp-content/uploads/2026/01/Schedule-of-Fees-Website.pdf,2026-12-03,
+Tintern Grammar,38364,2027,,tuition,https://www.tintern.vic.edu.au/wp-content/uploads/2026/11/Schedule-of-Fees-2027.pdf,2026-12-03,
+Toorak College,39525,2027,,tuition,https://media.digistormhosting.com.au/tc-au-vic-110-website-2022/documents/2027-Local-Schedule-Fees-and-Charges.pdf?v=1789345269,2026-12-03,
+Trinity Grammar School Kew,47460,2027,Years 11-12,tuition,https://trinity.vic.edu.au/wp-content/uploads/2026/12/Fees-and-Charges-2027_Domestic.pdf,2026-12-03,
+Urban College,,,,,https://www.urbancollege.vic.edu.au/enrolment-faqs,2026-12-03,not found on the school's website
+Waverley Christian College,14285,2027,Years 11-12,tuition,https://wcc.vic.edu.au/wp-content/uploads/2027-WS-Fee-Schedule.pdf,2026-12-03,
+Wesley College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Westbourne Grammar School,45152,2027,Years 10-12,tuition,https://prod.api.westbourne.jtbadev.com/wp-content/uploads/2026/11/2027-Fee-Summary.pdf,2026-12-03,
+Whitefriars College,20540,2027,,tuition,https://www.whitefriars.vic.edu.au/enrolment/local-students/fees-and-charges/,2026-12-03,
+Woodleigh School,35412,2027,,tuition,https://woodleigh-school.spicyweb.net.au/main/HOST/MARKETING/Fees-and-Charges/261028_Woodleigh-School-Fees-and-Charges-2027.pdf,2026-12-03,
+Xavier College,43330,2027,Years 11-12,tuition,https://xavier.vic.edu.au/sites/default/files/2026-11/2027_SCALE%20OF%20FEES_WEB_2%20%281%29.pdf,2026-12-03,
+Y Community School,,,,,,2026-12-03,not found on the school's website
+Yarra Valley Grammar,35577,2027,,tuition,https://www.yvg.vic.edu.au/enrolments/domestic-applications/domestic-student-tuition-fees,2026-12-03,
+Yeshivah College,,,,,https://ybr.vic.edu.au/fees-and-ybr-caps,2026-12-03,fees are assessed per family
+Yesodei HaTorah College,,,,,,2026-12-03,the school's website couldn't be checked automatically
+Youth2Industry College,,,,,,2026-12-03,not found on the school's website

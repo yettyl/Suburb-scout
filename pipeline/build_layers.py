@@ -4,7 +4,7 @@ docs/data/cells.json     per-hexagon raw values (the browser turns them into sco
 docs/data/schools.json   schools shown on the map (zoned public, private secondary, selective)
 docs/data/suburbs.json   suburb crime index, population, median house price
 docs/data/zones_*.json   simplified school-zone outlines (shown when you click a hexagon)
-docs/data/stations.json  train stations with minutes to Flinders Street
+docs/data/stations.json  train stations with minutes to the CBD station
 """
 import glob
 import json
@@ -16,7 +16,7 @@ import pandas as pd
 from shapely.geometry import shape, Point, mapping
 from shapely.strtree import STRtree
 
-from common import RAW, INTERIM, SITE_DATA, CENTRE, RADIUS_KM, haversine_m
+from common import RAW, INTERIM, SITE_DATA, near_area, area
 import schools as S
 
 # ---- crime index definition -------------------------------------------------
@@ -49,24 +49,55 @@ def crime_table():
     return agg, year
 
 
-def population():
+def census():
+    """Census 2021 by suburb (ABS General Community Profile, Suburbs and Localities): residents plus a short
+    demographic profile. Shares are rounded whole percentages."""
     names = {}
     for f in glob.glob(str(RAW / "abs/sal_names_*.json")):
         for ft in json.load(open(f))["features"]:
             a = ft["attributes"]
             names["SAL" + a["sal_code_2021"]] = re.sub(r" \(Vic\.\)$", "", a["sal_name_2021"]).upper()
-    g = pd.read_csv(glob.glob(str(RAW / "abs/*/2021Census_G01_VIC_SAL.csv"))[0], usecols=["SAL_CODE_2021", "Tot_P_P"])
-    g["name"] = g.SAL_CODE_2021.map(names)
-    return g.groupby("name").Tot_P_P.sum().to_dict()
+
+    def table(t, cols):
+        return pd.read_csv(glob.glob(str(RAW / f"abs/*/2021Census_{t}_VIC_SAL.csv"))[0], usecols=["SAL_CODE_2021"] + cols
+                           ).set_index("SAL_CODE_2021")
+
+    g = table("G01", ["Tot_P_P", "Age_0_4_yr_P", "Age_5_14_yr_P", "Birthplace_Australia_P", "Birthplace_Elsewhere_P",
+                      "Lang_used_home_Eng_only_P", "Lang_used_home_Oth_Lang_P"])
+    g = g.join(table("G02", ["Median_age_persons", "Median_tot_hhd_inc_weekly"]))
+    g = g.join(table("G29", ["CF_ChU15_a_Total_F", "OPF_ChU15_a_Total_F", "Total_F"]))
+    g = g.join(table("G37", ["O_OR_Total", "O_MTG_Total", "R_Tot_Total", "Total_Total"]))
+    out = {}
+
+    def pct(a, b):
+        return int(round(100 * a / b)) if b else None
+
+    for code, r in g.iterrows():
+        name = names.get(code)
+        if not name or not r.Tot_P_P:
+            continue
+        rec = {"pop": int(r.Tot_P_P)}
+        if r.Tot_P_P >= 100:
+            rec.update({
+                "kids": pct(r.Age_0_4_yr_P + r.Age_5_14_yr_P, r.Tot_P_P),                       # % aged 0-14
+                "fam_kids": pct(r.CF_ChU15_a_Total_F + r.OPF_ChU15_a_Total_F, r.Total_F),       # % families with a child under 15
+                "age": int(r.Median_age_persons) or None,
+                "hh_inc": int(r.Median_tot_hhd_inc_weekly) or None,                               # $/week
+                "os_born": pct(r.Birthplace_Elsewhere_P, r.Birthplace_Australia_P + r.Birthplace_Elsewhere_P),
+                "oth_lang": pct(r.Lang_used_home_Oth_Lang_P, r.Lang_used_home_Eng_only_P + r.Lang_used_home_Oth_Lang_P),
+                "owner": pct(r.O_OR_Total + r.O_MTG_Total, r.O_OR_Total + r.O_MTG_Total + r.R_Tot_Total),
+            })
+        out[name] = rec
+    return out
 
 
 def median_prices():
-    """Suburb median house prices parsed from the Valuer-General PDF by prices.py."""
+    """Suburb median house and unit prices parsed from the Valuer-General PDF by prices.py."""
     f = INTERIM / "prices.json"
     if not f.exists():
-        return {}, ""
+        return {}, {}, ""
     d = json.load(open(f))
-    return d["suburbs"], d["period"]
+    return d["suburbs"], d.get("units", {}), d["period"]
 
 
 def point_lookup(geoms, lon, lat):
@@ -104,7 +135,7 @@ def main():
         for f in z["features"]:
             geom = shape(f["geometry"])
             c = geom.centroid
-            if haversine_m(CENTRE[0], CENTRE[1], c.y, c.x) > (RADIUS_KM + 15) * 1000:
+            if not near_area(c.x, c.y):
                 continue
             r = S.match_zone_school(f["properties"]["School_Name"], lut)
             if r is None or r["Latitude"] != r["Latitude"]:
@@ -138,16 +169,17 @@ def main():
     subs = load_suburbs()
     sub_hit = point_lookup([s[1] for s in subs], lon, lat)
     crime, crime_year = crime_table()
-    pop = population()
-    prices, price_period = median_prices()
+    cen = census()
+    prices, units, price_period = median_prices()
     used = sorted(set(sub_hit[sub_hit >= 0]))
     remap = {old: i for i, old in enumerate(used)}
     suburbs = []
     for old in used:
         name, geom = subs[old]
-        p = pop.get(name)
+        c = cen.get(name, {})
+        p = c.get("pop")
         rec = {"name": name.title(), "lat": round(geom.representative_point().y, 5),
-               "lon": round(geom.representative_point().x, 5), "pop": p}
+               "lon": round(geom.representative_point().x, 5), **c}
         if name in crime.index and p and p >= 500:
             r = crime.loc[name]
             rec["person"] = round(r.person / p * 1000, 1)
@@ -161,6 +193,10 @@ def main():
             rec["median"] = pr["smoothed"]            # 12-month (median of last 4 quarters)
             rec["median_q"] = pr["latest"]            # latest quarter
             rec["median_n"] = pr["latest_sales"]      # sales in latest quarter
+        un = units.get(name)
+        if un and un.get("smoothed"):
+            rec["unit_median"] = un["smoothed"]
+            rec["unit_median_n"] = un["latest_sales"]
         suburbs.append(rec)
     json.dump({"crime_year": crime_year, "price_period": price_period, "suburbs": suburbs}, open(SITE_DATA / "suburbs.json", "w"),
               separators=(",", ":"))
@@ -171,11 +207,11 @@ def main():
     print("suburbs with median price", sum("median" in s for s in suburbs), "| missing (pop>1000):", missing, file=sys.stderr)
 
     # ---------- hazards & flight paths ----------
-    hz = np.zeros(n, dtype=np.int8)  # bitmask: 1 bushfire-prone area, 2 bushfire overlay, 4 flood overlay, 8 airport noise
+    hz = np.zeros(n, dtype=np.int8)  # bitmask: 1 bushfire-prone area, 2 bushfire overlay, 4 flood overlay
     bpa = [shape(f["geometry"]) for f in json.load(open(RAW / "vic/bpa.json"))["features"]]
     hz[point_lookup(bpa, lon, lat) >= 0] |= 1
     ov = json.load(open(RAW / "vic/overlays.json"))["features"]
-    for bit, prefixes in [(2, ("BMO",)), (4, ("LSIO", "FO", "SBO")), (8, ("MAEO",))]:
+    for bit, prefixes in [(2, ("BMO",)), (4, ("LSIO", "FO", "SBO"))]:
         geoms = [shape(f["geometry"]) for f in ov if f["properties"]["zone_code"].startswith(prefixes)]
         if geoms:
             hz[point_lookup(geoms, lon, lat) >= 0] |= bit
@@ -186,14 +222,24 @@ def main():
     if cc_file.exists():
         cc = [{k: c[k] for k in ("name", "lat", "lon", "rating", "places", "ldc", "kinder")}
               for c in json.load(open(cc_file))
-              if haversine_m(CENTRE[0], CENTRE[1], c["lat"], c["lon"]) < (RADIUS_KM + 3) * 1000]
+              if near_area(c["lon"], c["lat"])]
         json.dump(cc, open(SITE_DATA / "childcare.json", "w"), separators=(",", ":"))
         print("childcare centres on map:", len(cc), file=sys.stderr)
+
+    # ---------- metro outline: border line + a mask that dims everything outside the 31 councils ----------
+    from shapely.geometry import box
+    metro = area().simplify(0.0008, preserve_topology=True)
+    w, s, e, n = metro.bounds
+    mask = box(w - 3, s - 3, e + 3, n + 3).difference(metro)
+    txt = json.dumps({"type": "FeatureCollection", "bbox": [round(v, 4) for v in metro.bounds], "features": [
+        {"type": "Feature", "properties": {"kind": "mask"}, "geometry": mapping(mask)},
+        {"type": "Feature", "properties": {"kind": "border"}, "geometry": mapping(metro.boundary)}]}, separators=(",", ":"))
+    open(SITE_DATA / "metro.json", "w").write(re.sub(r"(\d+\.\d{4})\d+", r"\1", txt))
 
     # ---------- stations ----------
     import gtfs_commute
     st = [s for s in gtfs_commute.station_times()
-          if haversine_m(CENTRE[0], CENTRE[1], s["lat"], s["lon"]) < (RADIUS_KM + 5) * 1000]
+          if near_area(s["lon"], s["lat"])]
     json.dump(st, open(SITE_DATA / "stations.json", "w"), separators=(",", ":"))
 
     # ---------- cells ----------
@@ -205,16 +251,10 @@ def main():
         "prim": zone_cols["prim"].tolist(),
         "sec": zone_cols["sec"].tolist(),
         "sub": [remap.get(int(x), -1) for x in sub_hit],
-        "station_m": r(g["walk_station_m"]),
-        "green_m": r(g["walk_green_m"]),
-        "play_m": r(g["walk_playground_m"]),
         "childcare_m": r(g["walk_childcare_m"]),
         "childcare_any_m": r(g["walk_childcare_any_m"]),
         "commute_min": r(g["commute_min"]),
         "commute_pr": g["commute_mode"].tolist(),
-        "super_min": r(g["drive_super_min"], 1),
-        "gp_min": r(g["drive_gp_min"], 1),
-        "hosp_min": r(g["drive_hospital_min"], 1),
         "private_km": r(g["private_km"], 1),
         "hz": hz.tolist(),
     }
